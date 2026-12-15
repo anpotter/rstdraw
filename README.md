@@ -1,96 +1,60 @@
 # rstdraw Version IV (Alpha)
 
-**rstdraw** is a Python 3 / Tkinter implementation of core Rhetorical Structure Theory (RST) annotation tools, based on Mick O'Donnell's classic **RSTTool**. It runs on macOS, Windows, and (hopefully) Linux using only Python's standard library—no third-party packages or compiled binaries required.
+**rstdraw** is a Python 3 / Tkinter implementation of core Rhetorical Structure Theory (RST) annotation tools, based on Mick O'Donnell's classic **RSTTool** [0.1.3]. It runs on macOS, Windows, and (hopefully) Linux using only Python's standard library—no third-party packages or compiled binaries required [0.1.3].
 
-* **Author:** Andrew Potter, with Google AI (December 2026)
-* **Support & Bug Reports:** anpotter@icloud.com *(Please direct questions and bug reports regarding rstdraw to Andrew Potter)
+* **Author:** Andrew Potter, with Google AI (December 2026) [0.1.3]
+* **Support & Bug Reports:** anpotter@icloud.com *(Please direct questions and bug reports regarding rstdraw to Andrew Potter)* [0.1.3]
 
 ---
 
-## Features Included
+## Features
 
-* **Text Segmentation (`Text` tab):** Interactive click-to-segment (`//`), Edit mode, automatic sentence and paragraph splitting, and custom delimiter splitting.
-
-* **Tree Structuring (`Structurer` tab):** Mononuclear (`rst`) and multinuclear (`multinuc`) linking, span insertion, unlinking, subtree collapse/expand, and multi-level Undo/Redo.
-
-* **Relation Set Editor (`Relations` tab):** Add, delete, rename, reorder, load, and save `.rel` relation sets.
-
-* **Statistics (`Statistics` tab):** Relation frequency and percentage distribution summary.
-
-* **File Compatibility:** Reads and writes classic `.rs3` / `.rst` XML files, `.rel` relation files, and plain `.txt` files.
+* **Graphical user interface:** Self-contained desktop workspace built with standard-library Python and Tkinter.
+* **Mann & Thompson compliant RST analyses:** Full support for mononuclear (`rst`), multinuclear (`multinuc`), and span-based rhetorical trees [0.1.3].
+* **RS3 file format:** Reads and writes classic `.rs3` / `.rst` XML files, `.rel` relation files, and plain `.txt` files [0.1.3].
+* **Text import and segmentation (`Text` tab):** Interactive click-to-segment (`//`), Edit mode, automatic sentence and paragraph splitting, and custom delimiter splitting [0.1.3].
+* **Graphical link and relation assignment (`Structurer` tab):** Point-and-click canvas workflow for linking, span insertion, unlinking, and multi-level Undo/Redo [0.1.3].
+* **Collapse/expand function:** Fold and unfold subtrees to inspect macro-level structure or local detail [0.1.3].
+* **Relation set management (`Relations` tab):** Add, delete, rename, reorder, load, and save `.rel` relation inventories [0.1.3].
+* **Sample RST analyses:** Includes ready-to-open example analyses in the `examples/` folder [0.1.3].
+* **Basic statistics (`Statistics` tab):** Relation frequency and percentage distribution summary [0.1.3].
+* **Visual Quick Start Guide (`QUICKSTART.html`):** Offline browser walkthrough covering setup across Windows, macOS, and Linux [0.1.3].
 
 ### Omitted Features (vs. Classic RSTTool)
 
-This Alpha release focuses on core annotation and tree-building workflows. The following classic RSTTool features are not included:
+This Alpha release focuses on core annotation and tree-building workflows [0.1.3]. The following classic RSTTool features are not included [0.1.3]:
 
-* Schemas
-* PostScript / graphical tree export
-* Corpus search / concordancing
+* Schemas [0.1.3]
+* PostScript / graphical tree export [0.1.3]
+* Corpus search / concordancing [0.1.3]
 
+---
 
 ## Platform Support
 
-• macOS & Windows: Tested directly on macOS (Apple Silicon) and Windows 11 using standard Python 3 installations (Python 3.10+ with built-in Tkinter).
+* **macOS & Windows:** Tested directly on macOS (Apple Silicon) and Windows 11 using standard Python 3 installations (Python 3.10+ with built-in Tkinter) [0.1.3].
+* **Linux (Untested):** A `run_rstdraw.sh` launcher is included, as pure Python 3 and Tkinter should run identically on Linux once the system Tk package (e.g., `python3-tk` on Debian/Ubuntu) is installed [0.1.3]. However, the author does not currently have access to a Linux environment for testing; Linux users are welcome to try it and open an issue or reach out to collaborate on any platform-specific adjustments [0.1.3].
 
-• Linux (Untested): A run_rstdraw.sh launcher is included, as pure Python 3 and Tkinter should run identically on Linux once the system Tk package (e.g., python3-tk on Debian/Ubuntu) is installed. However, the author does not currently have access to a Linux environment for testing; Linux users are welcome to try it and open an issue or reach out to collaborate on any platform-specific adjustments.
-
+---
 
 ## Folder Structure
 
 ```text
 rstdraw/
+├── Install_rstdraw.command # macOS 1-click app bundle setup
+├── Install_rstdraw.vbs     # Windows 1-click shortcut setup
+├── QUICKSTART.html         # Visual offline setup guide
 ├── run_rstdraw.command     # macOS double-click / Terminal launcher
 ├── run_rstdraw.sh          # Linux / Unix shell launcher
 ├── run_rstdraw.bat         # Windows double-click / Command Prompt launcher
-├── README.md                 # This guide
-├── LICENSE.txt               # rstdraw & original RSTTool license notices
-├── src/                      # Python 3 source code
+├── README.md               # This guide
+├── LICENSE.txt             # rstdraw & original RSTTool license notices
+├── src/                    # Python 3 source code
 │   ├── main.py
 │   ├── rst_state.py
 │   ├── rst_io.py
 │   ├── rst_tabs.py
 │   ├── rst_structurer.py
 │   └── rst_undo.py
-└── examples/                 # Sample .rs3, .txt, and .rel files
-```
-
----
-
-## Requirements
-
-* **Python 3.10 or newer** with **Tkinter** enabled (included by default in standard macOS and Windows installers from [python.org](https://python.org)).
-
-To verify your Python installation in a terminal or Command Prompt:
-```bash
-python3 --version
-python3 -m tkinter
-```
-*(A small test window should pop up when running `python3 -m tkinter`.)*
-
----
-
-## Quick Start
-
-### macOS
-1. Open the `rstdraw` folder in Finder.
-2. simply double-click Install_rstdraw.command
-  
-   * *First-time macOS note:* Because the script was downloaded from the internet, macOS will block it on the first try. Click **Done**, open **System Settings → Privacy & Security**, scroll down to the **Security** section, and click **Open Anyway** next to `Install_rstdraw.command` *(or open Terminal in the folder and run `bash Install_rstdraw.command`)*.
-
-### Windows
-1. Open the `rstdraw` folder in File Explorer.
-2. o new users simply double-click Install_rstdraw.vbs
-
-### Linux
-1. Open a terminal in the `rstdraw` directory.
-2. Run:
-   ```bash
-   chmod +x run_rstdraw.sh
-   ./run_rstdraw.sh
-   ```
-
----
-
-## License
-
-See **`LICENSE.txt`** for full licensing details. `rstdraw` is distributed under open academic/research terms alongside Mick O'Donnell's original `RSTTool` license notice.
+├── relation-sets/          # Standard .rel relation inventories
+└── examples/               # Sample .rs3, .txt, and .rel files
