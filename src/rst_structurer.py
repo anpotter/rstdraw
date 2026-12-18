@@ -65,9 +65,14 @@ class RSTStructurerCanvas(tk.Frame):
     def redraw_rst(self) -> None:
         """Exact port of layout-ssa / redraw-rst + Layout.tcl + Draw.tcl."""
         self.clear_drawing()
+        self._seg_numbers: Dict[int, int] = {
+            tid: idx for idx, tid in enumerate(self.proj.text_nodes, start=1)
+        }
         if not self.proj.text_nodes and not self.proj.group_nodes:
             self.canvas.configure(scrollregion=(0, 0, 800, 600))
             return
+
+
 
         # 1. X-Layout: assign columns in document order to visible text nodes
         #    AND visible collapsed group nodes (so collapsed subtrees close the gap).
@@ -176,7 +181,10 @@ class RSTStructurerCanvas(tk.Frame):
             txt = self.proj.make_span_label(node.span)
         else:
             color = self.proj.colors["text"]
-            txt = node.text
+            if getattr(self.proj, "number_segments", False) and nid in self._seg_numbers:
+                txt = f"{self._seg_numbers[nid]}) {node.text}"
+            else:
+                txt = node.text
 
         wgt = self.canvas.create_text(
             xpos, ypos, text=txt, anchor=tk.N, justify=tk.CENTER,
@@ -186,6 +194,7 @@ class RSTStructurerCanvas(tk.Frame):
         self.wtn[wgt] = nid
         self.canvas.tag_bind(wgt, "<Enter>", lambda e, w=wgt: self._enter_widget(w))
         self.canvas.tag_bind(wgt, "<Leave>", lambda e, w=wgt: self._leave_widget(w))
+
 
     def _show_rst(self) -> None:
         for nid in self.proj.group_nodes + self.proj.text_nodes:

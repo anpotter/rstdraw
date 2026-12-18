@@ -1,4 +1,6 @@
 from __future__ import annotations
+APP_NAME = "rstdraw"
+APP_VERSION = "0.3.0"
 import copy
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple

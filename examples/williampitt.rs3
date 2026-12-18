@@ -45,7 +45,7 @@
   </header>
   <body>
     <segment id="1" parent="17" relname="span">I return you many thanks</segment>
-    <segment id="16" parent="1" relname="elaboration">for the honour you have done me;</segment>
+    <segment id="16" parent="1" relname="reason">for the honour you have done me;</segment>
     <segment id="3" parent="15" relname="span">but Europe is not to be saved</segment>
     <segment id="14" parent="3" relname="means">by any single man.</segment>
     <segment id="2" parent="9" relname="span">England has saved herself</segment>

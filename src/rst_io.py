@@ -5,8 +5,7 @@ import xml.etree.ElementTree as ET
 from xml.sax.saxutils import escape
 from typing import Dict, List, Optional
 
-from rst_state import RSTProject, capitalise_rel
-
+from rst_state import APP_NAME, APP_VERSION, RSTProject, capitalise_rel
 
 def _xml_attr(val: str) -> str:
     return escape(str(val), {'"': "&quot;"})

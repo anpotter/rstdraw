@@ -7,10 +7,12 @@ from tkinter import filedialog, messagebox, simpledialog
 from typing import Dict, Optional
 
 from rst_io import load_plain_text, load_rs3_file, save_relations_master, save_rs3_file
-from rst_state import RSTProject
+#from rst_state import RSTProject
+from rst_state import APP_NAME, APP_VERSION, RSTProject
 from rst_structurer import RSTStructurerCanvas
 from rst_tabs import RelationsTab, SegmentTab, StatsTab
 from rst_undo import UndoManager
+from rst_pycrst import project_to_proposition
 
 
 class RSTToolMainWindow(tk.Tk):
@@ -24,7 +26,7 @@ class RSTToolMainWindow(tk.Tk):
         bg = self.proj.colors["background"]
         btn_bg = self.proj.colors["buttons"]
         self.configure(bg=bg)
-        self.title("rstdraw")
+        self.title(f"{APP_NAME} {APP_VERSION}")
         self._set_app_icon()
         
         self.geometry("1120x740")
@@ -116,6 +118,10 @@ class RSTToolMainWindow(tk.Tk):
         file_menu.add_command(label="Load RST...", accelerator=f"{mod}+L", command=self._load_rst)
         file_menu.add_command(label="Save RST", accelerator=f"{mod}+S", command=self._save_rst)
         file_menu.add_command(label="Save RST As...", command=self._save_rst_as)
+        file_menu.add_command(
+            label="Save Relational Proposition...",
+            command=self._save_relational_proposition,
+            )
         file_menu.add_separator()
         file_menu.add_command(label="Import Text...", accelerator=f"{mod}+I", command=self._import_text)
         file_menu.add_command(label="Save Text As...", command=self._save_text)
@@ -127,34 +133,56 @@ class RSTToolMainWindow(tk.Tk):
         opt_menu.add_command(label="Appearance Options...", command=self._appearance_options)
         menubar.add_cascade(label="Options", menu=opt_menu)
 
-        help_menu = tk.Menu(menubar, tearoff=0)
-        help_menu.add_command(
-            label="About rstdraw",
-            command=lambda: messagebox.showinfo("About rstdraw", about_text, parent=self),
-        )
-        menubar.add_cascade(label="Help", menu=help_menu)
-
-        # Hook into the native macOS application menu ("About rstdraw")
-        self.createcommand(
-            "tkAboutDialog",
-            lambda: messagebox.showinfo("About RSTTool", about_text, parent=self),
-        )
+##        help_menu = tk.Menu(menubar, tearoff=0)
+##        help_menu.add_command(
+##            label="About rstdraw",
+##            command=lambda: messagebox.showinfo("About rstdraw", about_text, parent=self),
+##        )
+##        menubar.add_cascade(label="Help", menu=help_menu)
+##
+##        # Hook into the native macOS application menu ("About rstdraw")
+##        self.createcommand(
+##            "tkAboutDialog",
+##            lambda: messagebox.showinfo("About RSTTool", about_text, parent=self),
+##        )
+##        self.config(menu=menubar)
+##
+##        about_text = (
+##            "rstdraw\n"
+##            "December 2026\n"
+##            "Andrew Potter, with Google AI\n"
+##            "anpotter@icloud.com\n\n"
+##            "A Python 3 / Tkinter implementation based on Mick O'Donnell's RSTTool, supporting core Rhetorical Structure Theory (RST) segmentation, tree structuring, relation editing, statistics, and .rs3 / .rel file I/O.\n\n"
+##            "For bug reports, questions, or support regarding rstdraw, please contact Andrew Potter at anpotter@icloud.com."
+##        )
+##
+##
+##        # Hook into the native macOS application menu ("About rstdraw")
+##        self.createcommand(
+##            "tkAboutDialog",
+##            lambda: messagebox.showinfo("About rstdraw", about_text, parent=self),
+##        )
         self.config(menu=menubar)
 
         about_text = (
-            "rstdraw\n"
+            f"{APP_NAME} {APP_VERSION}\n"
             "December 2026\n"
             "Andrew Potter, with Google AI\n"
             "anpotter@icloud.com\n\n"
             "A Python 3 / Tkinter implementation based on Mick O'Donnell's RSTTool, supporting core Rhetorical Structure Theory (RST) segmentation, tree structuring, relation editing, statistics, and .rs3 / .rel file I/O.\n\n"
             "For bug reports, questions, or support regarding rstdraw, please contact Andrew Potter at anpotter@icloud.com."
         )
-
+        help_menu = tk.Menu(menubar, tearoff=0)
+        help_menu.add_command(
+            label=f"About {APP_NAME}",
+            command=lambda: messagebox.showinfo(f"About {APP_NAME}", about_text, parent=self),
+        )
+        menubar.add_cascade(label="Help", menu=help_menu)
 
         # Hook into the native macOS application menu ("About rstdraw")
         self.createcommand(
             "tkAboutDialog",
-            lambda: messagebox.showinfo("About rstdraw", about_text, parent=self),
+            lambda: messagebox.showinfo(f"About {APP_NAME}", about_text, parent=self),
         )
         self.config(menu=menubar)
         
@@ -205,7 +233,7 @@ class RSTToolMainWindow(tk.Tk):
     def _refresh_header(self) -> None:
         rname = os.path.basename(self.proj.rst_file) if self.proj.rst_file else "Untitled"
         star = "*" if self.proj.changed else ""
-        self.title(f"rstdraw - {rname}{star}")
+        self.title(f"{APP_NAME} {APP_VERSION} - {rname}{star}")
         self.rst_file_var.set(f"RST File: {rname}{star}")
         rel_name = os.path.basename(self.proj.relations_file) if self.proj.relations_file else "(embedded)"
         self.rel_file_var.set(f"Relations File: {rel_name}")
@@ -286,6 +314,68 @@ class RSTToolMainWindow(tk.Tk):
             path += ".rs3"
         self.proj.rst_file = path
         return self._save_rst()
+
+
+    def _save_relational_proposition(self) -> bool:
+        if not self.proj.text_nodes:
+            messagebox.showwarning(
+                "Empty Project",
+                "There are no text segments to convert into a relational proposition.",
+                parent=self,
+            )
+            return False
+
+        pretty = messagebox.askyesno(
+            "Relational Proposition Format",
+            "Format the relational proposition with indented multi-line layout?\n\n"
+            "• Yes: Indented multi-line layout (human-readable)\n"
+            "• No: Compact single-line expression",
+            default=messagebox.NO,
+            parent=self,
+        )
+
+        prop, skipped_orphans = project_to_proposition(self.proj, pretty=pretty)
+        raw_name = os.path.basename(self.proj.rst_file or self.proj.text_file or "untitled")
+        stem = os.path.splitext(raw_name)[0]
+        path = filedialog.asksaveasfilename(
+            title="Save Relational Proposition As",
+            initialdir=self._default_dir(),
+            initialfile=stem,
+            defaultextension=".py",
+            filetypes=[
+                ("Python Relational Proposition", "*.py"),
+                ("Text File", "*.txt"),
+                ("All Files", "*.*"),
+            ],
+            parent=self,
+        )
+        if not path:
+            return False
+        if not path.lower().endswith((".py", ".txt")):
+            path += ".py"
+
+        try:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(prop + "\n")
+        except OSError as exc:
+            messagebox.showerror(
+                "Save Error",
+                f"Could not save relational proposition:\n{exc}",
+                parent=self,
+            )
+            return False
+
+        if skipped_orphans:
+            seg_list = ", ".join(str(pos) for pos in skipped_orphans)
+            messagebox.showinfo(
+                "Discontinuity Note",
+                f"Saved relational proposition.\n\n"
+                f"Skipped unattached segment(s): {seg_list}",
+                parent=self,
+            )
+
+        return True
+
 
     def _import_text(self) -> None:
         if not self._prompt_save_current_files():

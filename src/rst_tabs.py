@@ -32,6 +32,25 @@ class SegmentTab(tk.Frame):
         tk.Button(tbar, text="Paragraphs", width=13, bg=proj.colors["buttons"], command=self._segment_paragraphs).pack(pady=1)
         tk.Button(tbar, text="Segment At", width=13, bg=proj.colors["buttons"], command=self._segment_at_mark).pack(pady=1)
 
+
+        tk.Label(tbar, text="Segment:", fg="red", bg=proj.colors["background"], font=("Arial", 11, "bold")).pack(anchor="w", pady=(10, 0))
+        tk.Button(tbar, text="Sentences", width=13, bg=proj.colors["buttons"], command=self._segment_sentences).pack(pady=1)
+        tk.Button(tbar, text="Paragraphs", width=13, bg=proj.colors["buttons"], command=self._segment_paragraphs).pack(pady=1)
+        tk.Button(tbar, text="Segment At", width=13, bg=proj.colors["buttons"], command=self._segment_at_mark).pack(pady=1)
+
+        tk.Label(tbar, text="Display:", fg="red", bg=proj.colors["background"], font=("Arial", 11, "bold")).pack(anchor="w", pady=(10, 0))
+        self.number_segments_var = tk.BooleanVar(value=bool(getattr(self.proj, "number_segments", False)))
+        tk.Checkbutton(
+            tbar,
+            text="Number segments",
+            variable=self.number_segments_var,
+            bg=proj.colors["background"],
+            activebackground=proj.colors["background"],
+            anchor="w",
+            command=self._toggle_number_segments,
+        ).pack(anchor="w", pady=1)
+
+
         ed_frame = tk.Frame(self, bg=proj.colors["background"], padx=6, pady=6)
         ed_frame.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
 
@@ -50,12 +69,12 @@ class SegmentTab(tk.Frame):
         self.edit_btn.configure(relief=tk.SUNKEN if mode == "edit" else tk.RAISED)
         self.text_wgt.configure(cursor="bottom_tee" if mode == "segment" else "xterm")
 
-##    def load_from_project(self) -> None:
-##        self.text_wgt.delete("1.0", tk.END)
-##        parts = [self.proj.nodes[nid].text for nid in self.proj.text_nodes if nid in self.proj.nodes]
-##        self.text_wgt.insert("1.0", " //\n".join(parts))
+    def _toggle_number_segments(self) -> None:
+        self.proj.number_segments = self.number_segments_var.get()
+        self.on_segments_updated()
 
     def load_from_project(self) -> None:
+        self.number_segments_var.set(bool(getattr(self.proj, "number_segments", False)))
         self.text_wgt.delete("1.0", tk.END)
         parts = [
             self.proj.nodes[nid].text

@@ -1,4 +1,4 @@
-# rstdraw Version IV (Alpha)
+# rstdraw v0.3.0
 
 **rstdraw** is a Python 3 / Tkinter implementation of core Rhetorical Structure Theory (RST) annotation tools, based on Mick O'Donnell's classic **RSTTool** [0.1.3]. It runs on macOS, Windows, and (hopefully) Linux using only Python's standard library—no third-party packages or compiled binaries required [0.1.3].
 
@@ -12,7 +12,9 @@
 * **Graphical user interface:** Self-contained desktop workspace built with standard-library Python and Tkinter.
 * **Mann & Thompson compliant RST analyses:** Full support for mononuclear (`rst`), multinuclear (`multinuc`), and span-based rhetorical trees [0.1.3].
 * **RS3 file format:** Reads and writes classic `.rs3` / `.rst` XML files, `.rel` relation files, and plain `.txt` files [0.1.3].
-* **Text import and segmentation (`Text` tab):** Interactive click-to-segment (`//`), Edit mode, automatic sentence and paragraph splitting, and custom delimiter splitting [0.1.3].
+* **Relational proposition export:** Generates and saves `pycrst`-compatible relational propositions (`File → Save Relational Proposition...`), supporting `convergence(...)` grouping and optional indented formatting.
+
+* **Text import and segmentation (`Text` tab):** Interactive click-to-segment (`//`), Edit mode, automatic sentence and paragraph splitting, custom delimiter splitting, and optional live segment numbering on the diagram canvas.
 * **Graphical link and relation assignment (`Structurer` tab):** Point-and-click canvas workflow for linking, span insertion, unlinking, and multi-level Undo/Redo [0.1.3].
 * **Collapse/expand function:** Fold and unfold subtrees to inspect macro-level structure or local detail [0.1.3].
 * **Relation set management (`Relations` tab):** Add, delete, rename, reorder, load, and save `.rel` relation inventories [0.1.3].
@@ -22,7 +24,7 @@
 
 ### Omitted Features (vs. Classic RSTTool)
 
-This Alpha release focuses on core annotation and tree-building workflows [0.1.3]. The following classic RSTTool features are not included [0.1.3]:
+`rstdraw` focuses on core annotation, tree-building, and proposition export workflows. The following classic RSTTool features are not included:
 
 * Schemas [0.1.3]
 * PostScript / graphical tree export [0.1.3]
@@ -53,6 +55,7 @@ rstdraw/
 │   ├── main.py
 │   ├── rst_state.py
 │   ├── rst_io.py
+│   ├── rst_pycrst.py
 │   ├── rst_tabs.py
 │   ├── rst_structurer.py
 │   └── rst_undo.py
