@@ -276,46 +276,6 @@ class RelationsTab(tk.Frame):
             messagebox.showerror("Save Relations Error", f"Could not save relations:\n{exc}", parent=self)
 
 
-##    def _load_rels(self) -> None:
-##        path = filedialog.askopenfilename(
-##            title="Load Relations File",
-##            filetypes=[("Relations Files", "*.rels *.rel *.txt"), ("All Files", "*.*")],
-##            parent=self,
-##        )
-##        if not path:
-##            return
-##        try:
-##            load_relations_master(self.proj, path)
-##            self.refresh()
-##            self.on_relations_changed()
-##        except Exception as exc:
-##            messagebox.showerror("Load Relations Error", f"Could not load relations:\n{exc}", parent=self)
-##
-##    def _save_rels(self) -> None:
-##        if not self.proj.relations_file:
-##            self._save_rels_as()
-##            return
-##        try:
-##            save_relations_master(self.proj, self.proj.relations_file)
-##            self.on_relations_changed()
-##        except Exception as exc:
-##            messagebox.showerror("Save Relations Error", f"Could not save relations:\n{exc}", parent=self)
-##
-##    def _save_rels_as(self) -> None:
-##        path = filedialog.asksaveasfilename(
-##            title="Save Relations File",
-##            defaultextension=".rel",
-##            filetypes=[("Relations Files", "*.rel *.rels *.txt"), ("All Files", "*.*")],
-##            parent=self,
-##        )
-##        if not path:
-##            return
-##        try:
-##            save_relations_master(self.proj, path)
-##            self.on_relations_changed()
-##        except Exception as exc:
-##            messagebox.showerror("Save Relations Error", f"Could not save relations:\n{exc}", parent=self)
-
     def _add_rel(self) -> None:
         raw = simpledialog.askstring("Add Relation", "Type in name of relation:", parent=self)
         if not raw:

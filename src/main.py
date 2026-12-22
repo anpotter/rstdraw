@@ -12,7 +12,11 @@ from rst_state import APP_NAME, APP_VERSION, RSTProject
 from rst_structurer import RSTStructurerCanvas
 from rst_tabs import RelationsTab, SegmentTab, StatsTab
 from rst_undo import UndoManager
-from rst_pycrst import project_to_proposition
+#from rst_pycrst import project_to_proposition
+#from rst_pycrst import project_to_proposition, project_to_replay
+
+from rst_pycrst import project_to_proposition, project_to_replay
+from rst_state import APP_NAME, APP_VERSION
 
 
 class RSTToolMainWindow(tk.Tk):
@@ -31,9 +35,6 @@ class RSTToolMainWindow(tk.Tk):
         
         self.geometry("1120x740")
         self.minsize(820, 560)
-
-#        os.chdir("../examples")
-
         self._build_menus()
 
         # Top mode/tab bar & file display bar (Interface.tcl)
@@ -118,10 +119,16 @@ class RSTToolMainWindow(tk.Tk):
         file_menu.add_command(label="Load RST...", accelerator=f"{mod}+L", command=self._load_rst)
         file_menu.add_command(label="Save RST", accelerator=f"{mod}+S", command=self._save_rst)
         file_menu.add_command(label="Save RST As...", command=self._save_rst_as)
+
         file_menu.add_command(
-            label="Save Relational Proposition...",
-            command=self._save_relational_proposition,
+            label="Export Relational Proposition...",
+            command=self._export_relational_proposition,
             )
+        file_menu.add_command(
+            label="Export Replay...",
+            command=self._export_replay,
+        )
+
         file_menu.add_separator()
         file_menu.add_command(label="Import Text...", accelerator=f"{mod}+I", command=self._import_text)
         file_menu.add_command(label="Save Text As...", command=self._save_text)
@@ -133,35 +140,7 @@ class RSTToolMainWindow(tk.Tk):
         opt_menu.add_command(label="Appearance Options...", command=self._appearance_options)
         menubar.add_cascade(label="Options", menu=opt_menu)
 
-##        help_menu = tk.Menu(menubar, tearoff=0)
-##        help_menu.add_command(
-##            label="About rstdraw",
-##            command=lambda: messagebox.showinfo("About rstdraw", about_text, parent=self),
-##        )
-##        menubar.add_cascade(label="Help", menu=help_menu)
-##
-##        # Hook into the native macOS application menu ("About rstdraw")
-##        self.createcommand(
-##            "tkAboutDialog",
-##            lambda: messagebox.showinfo("About RSTTool", about_text, parent=self),
-##        )
-##        self.config(menu=menubar)
-##
-##        about_text = (
-##            "rstdraw\n"
-##            "December 2026\n"
-##            "Andrew Potter, with Google AI\n"
-##            "anpotter@icloud.com\n\n"
-##            "A Python 3 / Tkinter implementation based on Mick O'Donnell's RSTTool, supporting core Rhetorical Structure Theory (RST) segmentation, tree structuring, relation editing, statistics, and .rs3 / .rel file I/O.\n\n"
-##            "For bug reports, questions, or support regarding rstdraw, please contact Andrew Potter at anpotter@icloud.com."
-##        )
-##
-##
-##        # Hook into the native macOS application menu ("About rstdraw")
-##        self.createcommand(
-##            "tkAboutDialog",
-##            lambda: messagebox.showinfo("About rstdraw", about_text, parent=self),
-##        )
+
         self.config(menu=menubar)
 
         about_text = (
@@ -185,7 +164,6 @@ class RSTToolMainWindow(tk.Tk):
             lambda: messagebox.showinfo(f"About {APP_NAME}", about_text, parent=self),
         )
         self.config(menu=menubar)
-        
         
         key_mod = "Command" if sys.platform == "darwin" else "Control"
         self.bind_all(f"<{key_mod}-l>", lambda e: self._load_rst())
@@ -316,7 +294,7 @@ class RSTToolMainWindow(tk.Tk):
         return self._save_rst()
 
 
-    def _save_relational_proposition(self) -> bool:
+    def _export_relational_proposition(self) -> bool:
         if not self.proj.text_nodes:
             messagebox.showwarning(
                 "Empty Project",
@@ -339,7 +317,8 @@ class RSTToolMainWindow(tk.Tk):
         stem = os.path.splitext(raw_name)[0]
         path = filedialog.asksaveasfilename(
             title="Save Relational Proposition As",
-            initialdir=self._default_dir(),
+            #initialdir=self._default_dir(),
+            initialdir=self._rp_exports_dir(),
             initialfile=stem,
             defaultextension=".py",
             filetypes=[
@@ -375,7 +354,7 @@ class RSTToolMainWindow(tk.Tk):
             )
 
         return True
-
+    
 
     def _import_text(self) -> None:
         if not self._prompt_save_current_files():
@@ -393,6 +372,73 @@ class RSTToolMainWindow(tk.Tk):
         self.segment_tab.load_from_project()
         self.switch_tab("segment")
         self._refresh_header()
+
+    def _export_replay(self) -> bool:
+        if not self.proj.text_nodes:
+            messagebox.showwarning(
+                "Empty Project",
+                "There are no text segments to convert into a logical replay.",
+                parent=self,
+            )
+            return False
+
+        raw_name = os.path.basename(self.proj.rst_file or self.proj.text_file or "untitled")
+        stem = os.path.splitext(raw_name)[0]
+        source_name = os.path.basename(self.proj.rst_file or self.proj.text_file or "")
+
+        replay_text, skipped_orphans = project_to_replay(
+            self.proj,
+            source_filename=source_name,
+            app_banner=f"{APP_NAME} v{APP_VERSION}",
+        )
+
+        path = filedialog.asksaveasfilename(
+            title="Export Logical Replay As",
+            #initialdir=self._default_dir(),
+            initialdir=self._rp_exports_dir(),
+            initialfile=f"{stem} replay",
+            defaultextension=".py",
+            filetypes=[
+                ("Python Logical Replay", "*.py"),
+                ("Text File", "*.txt"),
+                ("All Files", "*.*"),
+            ],
+            parent=self,
+        )
+        if not path:
+            return False
+        if not path.lower().endswith((".py", ".txt")):
+            path += ".py"
+
+        try:
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(replay_text)
+        except OSError as exc:
+            messagebox.showerror(
+                "Save Error",
+                f"Could not save logical replay:\n{exc}",
+                parent=self,
+            )
+            return False
+
+        if skipped_orphans:
+            seg_list = ", ".join(str(pos) for pos in skipped_orphans)
+            messagebox.showinfo(
+                "Discontinuity Note",
+                f"Saved logical replay.\n\n"
+                f"Skipped unattached segment(s): {seg_list}",
+                parent=self,
+            )
+
+        return True
+
+    def _rp_exports_dir(self) -> str:
+        """Return (and create if needed) the default rp_exports directory."""
+        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        export_dir = os.path.join(base_dir, "rp_exports")
+        os.makedirs(export_dir, exist_ok=True)
+        return export_dir
+
 
     def _save_text(self) -> None:
         if self.current_tab == "segment":
@@ -419,11 +465,6 @@ class RSTToolMainWindow(tk.Tk):
             self.segment_tab.load_from_project()
             self.struct_canvas.redraw_rst()
             self._refresh_header()
-
-
-##    def _toggle_orientation(self) -> None:
-##        self.proj.orientation = "vertical" if self.proj.orientation == "horizontal" else "horizontal"
-##        self.struct_canvas.redraw_rst()
 
     def _choose_relation_dialog(self, scope: str, current: Optional[str]) -> Optional[str]:
         if scope == "rst":
